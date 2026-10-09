@@ -16,8 +16,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
  
    HOW TO USE
    1. The spectral data should be transferred to a single folder 
-      (Let say "Input" folder)that should contain the annual spectral data 
-      file (For example: Singapore.xlsx)and the JV and EQE of both the subcells
+      (Let's say "Input" folder) that should contain the annual spectral data 
+      file (For example: Singapore.xlsx) and the JV and EQE of both the subcells
    2. The current code file should just be outside the"Input folder 
    3. The small test in SECTION 5.2 will tell you how long
       the full year evaluation will take before you commit to it. *)
@@ -37,7 +37,7 @@ fac = h c 10^9/q; (* convert nm to eV *)
 k2 = 1.3807 10^-23; (* J/K *)
 
 (* Voltage-grid step used when building every JV-curve table below.
-   For more fine results, use 0.001 V, but it will cost computationallly.
+   For finer results, use 0.001 V, but it will cost computationally.
    Coarsen this first if you need more speed; 0.001-0.01 V is
    usually indistinguishable from 0.001 V for a PCE estimate. *)
 dv = 0.02;
@@ -48,16 +48,16 @@ dv = 0.02;
 makeFlux[data_] := {fac/#[[1]], h c/(fac/#[[1]])^2 #[[1]]/(h c) #[[2]]} & /@ data;
 \[CapitalGamma][En_] := Interpolation[makeFlux[AM1p5global]][En];
 
-(*Intrinsic carrier concentration of silicon as a function of temperature,calculated using the empirical relation reported by Misiakos et al.[J.Appl.Phys.1993,74,3293\[Dash]3297;
+(*Intrinsic carrier concentration of silicon as a function of temperature, calculated using the empirical relation reported by Misiakos et al.[J.Appl.Phys.1993,74,3293\[Dash]3297;
 DOI:10.1063/1.354551].Units:m^-3*)
 Sini[T_] := 5.29 10^19 (T/300.)^2.54 Exp[-6726./T]*10^6
 
 (*Section 2: IBC silicon solar cell model*) 
 
-(*Silicon bandgap as a function of temperature,evaluated using Varshni's empirical relation and parameters reported in Sze,Physics of Semiconductor Devices,Wiley-Interscience (1995).Units:eV*)
+(*Silicon bandgap as a function of temperature, evaluated using Varshni's empirical relation and parameters reported in Sze, Physics of Semiconductor Devices,Wiley-Interscience (1995). Units:eV*)
 SiBandgap[T_] := 1.17 - 4.73 10^-4 T^2./(T + 636.)
 
-(*Temperature-dependent Auger recombination coefficient for silicon,based on the measurements reported by Dziewior et al.[Appl.Phys.Lett.1977,30,346\[Dash]349;
+(*Temperature-dependent Auger recombination coefficient for silicon, based on the measurements reported by Dziewior et al.[Appl.Phys.Lett.1977,30,346\[Dash]349;
 DOI:10.1063/1.89694].Coefficient scale:10^-43 m^6 s^-1*)
 SiC[T_] := 6.89*10^-43*(T/300.)^(1./2.)
 
@@ -90,10 +90,10 @@ SQSi[Eg1_] := Quiet[{
 
 (*Section 3: QIBC PSC model*)
 
-(*Temperature-dependent bandgap model for the CsFAMA perovskite absorber,based on the temperature-dependent energy levels reported by W.A.Saidi,S.Ponc\[EAcute],and B.Monserrat.J.Phys.Chem.Lett.2016,7,5247\[Dash]5252. DOI:10.1021/acs.jpclett.6b02560.A lower temperature coefficient than that reported for MAPbI3 was adopted in accordance with the improved lattice stability of Cs-containing triple-cation perovskites reported by Saliba et al.Energy Environ.Sci.2016,9,1989\[Dash]1997. DOI:10.1039/C5EE03874J.*)(*Units:eV*)
+(*Temperature-dependent bandgap model for the CsFAMA perovskite absorber, based on the temperature-dependent energy levels reported by W.A.Saidi,S.Ponc\[EAcute], and B.Monserrat.J.Phys.Chem.Lett.2016,7,5247\[Dash]5252. DOI:10.1021/acs.jpclett.6b02560.A lower temperature coefficient than that reported for MAPbI3 was adopted in accordance with the improved lattice stability of Cs-containing triple-cation perovskites reported by Saliba et al.Energy Environ.Sci.2016,9,1989\[Dash]1997. DOI:10.1039/C5EE03874J.*)(*Units:eV*)
 PerovskiteBandgap[T_] := 1.530555 + 0.0003*T
 
-(*Temperature-dependent intrinsic carrier concentration calculated using equal effective densities of states in the conduction and valence bands,with NC=NV=3.97*10^18 cm^-3 at 25 \[Degree]C.*)(*Units:m^-3*)
+(*Temperature-dependent intrinsic carrier concentration calculated using equal effective densities of states in the conduction and valence bands, with NC = NV = 3.97*10^18 cm^-3 at 25 \[Degree]C.*)(*Units:m^-3*)
 Perovskiteni[T_] := 6.02`*^20*T^(3/2)*Exp[-PerovskiteBandgap[T]/(2 k T)]
 
 (*Temperature-dependent built-in potential of the perovskite absorber.*)(*Units:V*)
@@ -133,9 +133,9 @@ SQPerovskite[Eg1_] := Quiet[{
    NMaximize[{100 ivPerovskite[V] V/PowerofSun, 0 < V < Eg1}, V]
    }][[1, 1]];
    
-(*QIBC perovskite/IBC silicon solar cells tandem*)
+(* QIBC perovskite/IBC silicon solar cells tandem *)
   
-(*Optical coupling*)
+(* Optical coupling *)
 
 (* optical coupling between the two sub-cells (spectrum-independent)*)
 (* Gaussian fit of the perovskite's long-wavelength EQE tail *)
@@ -143,7 +143,7 @@ model[x_] = 0.0876 Evaluate[PDF[NormalDistribution[x0, sigma], x]];
 dataFit = Table[{i, EQEPerovskite[i]}, {i, 1.45, 1.75, 0.01}];
 fit = FindFit[dataFit, model[x], {x0, sigma}, x];
 gam=0.303;
-(* light transmitted through a full-thickness QIBC perovskite top cell.
+(*light transmitted through a full-thickness QIBC perovskite top cell.
    Contact/parasitic loss constant 0.303 (30.3%)*)
 TransmittedtoSi = Interpolation[
    Join[Table[{x, gam + model[x] /. fit}, {x, 0.8, 1.70, 0.01}],
@@ -153,8 +153,8 @@ EQESiback = Interpolation[
    Replace[Table[{x, EQESi[x] - TransmittedtoSi[x]}, {x, 0.8, 4, 0.01}], n_?(# < 0 &) -> 0, {2}],
    InterpolationOrder -> 1];
 
-(*"thick" controls the thickness of the top perovskite absorber layer thickness.
-   In 2T tandem, it assist in current-matching.*)
+(* "thick" controls the thickness of the top perovskite absorber layer.
+   In 2T tandem, it assists in current-matching. *)
 thick = 1.; (* optimized optical thickness of the perovskite top cell --
                  this is the ONE place to change it; everything else in
                  the file (TransmittedtoSithin, EQESibackthin,
@@ -227,7 +227,7 @@ SQSeries[Eg1_, Eg2_] := Module[
    result
    ];
    
-(*Voltaged-matched module (VMM) tandem*)
+(* Voltage-matched module (VMM) tandem*)
 
 SQModule[Eg1_, Eg2_, n_, dPerovskiteShared_] := Quiet[{
    dSi = Table[{v1, FindRoot[Il1 == (jgSitandem - JRSi[v1/n, Il1, 1, RsSi] - JRAuger[v1/n, Il1, RsSi] -
@@ -265,7 +265,7 @@ SQFour[Eg1_, Eg2_, dPerovskiteShared_] := Quiet[{
 (*Section 4: Realistic location-based temperature data*)
 
 (*Make radiative recombination respond to T*)
-(* JRad0Si and JRad0Perovskite were computed ONCE in Section 2 and section 3 via "="
+(* JRad0Si and JRad0Perovskite were computed ONCE in Section 2 and Section 3 via "="
    (immediate assignment), using whatever T happened to be at that
    moment (298.15 K). Every OTHER T-dependent piece in this model
    (SiBandgap[T], PerovskiteBandgap[T], Sini[T], SiC[T], Perovskiteni[T],
@@ -415,7 +415,7 @@ lowLightCutoff = 20.;
 (* A 2-junction tandem's absolute thermodynamic ceiling is ~45-46% under
    1-sun broadband illumination; this device's own AM1.5G benchmark is
    well under that. Anything reported meaningfully above the ceiling is
-   a numerical artifact, not a real result -- flag it as Missing rather
+   a numerical artefact, not a real result -- flag it as Missing rather
    than silently keeping it. *)
 pceSanityCeiling = 50.;
 sanitizePCE[pce_] := If[NumericQ[pce] && 0 <= pce <= pceSanityCeiling, pce, Missing["Unreliable"]];
@@ -491,7 +491,7 @@ runTandemForSpectrum[{spectrumPairs_, temperature_}] := Block[
 (*Section 5.1: Auto-optomize thick & module ratio*)
 
 (* Whenever you switch to a new location's spectral file, or change a
-   bandgap/EQE/device parameter in Section 2 and section 3, the values of thick
+   bandgap/EQE/device parameter in Section 2 and Section 3, the values of thick
    (Series current-matching) and moduleRatio (Module voltage-matching)
    will be optimized accordingly.
    This section finds new optimal values automatically and sets them as
@@ -502,7 +502,7 @@ runTandemForSpectrum[{spectrumPairs_, temperature_}] := Block[
      - thick affects ONLY Series (2T), via EQESibackthin/EQEPerovskitethin.
        Each candidate genuinely needs fresh NIntegrate work per spectrum,
        so this sweep runs on a representative SUBSET of the year, not
-       all full annual dataser (8784+ timesteps in our case).
+       all of the full annual dataset (8784+ timesteps in our case).
      - moduleRatio affects ONLY Module (VMM), and critically, it's just
        an ARGUMENT to SQModule -- jgSitandem, jgPerovskitetandem, and
        the shared perovskite JV table do NOT depend on it at all. So
@@ -521,7 +521,7 @@ runTandemForSpectrum[{spectrumPairs_, temperature_}] := Block[
    path can never drift out of sync with each other. SQSeries only ever
    sees these three functions, never thick directly, so if you ever set
    thick by hand (autoOptimizeParameters = False), you MUST call this
-   once afterward, or SQSeries will keep using stale, previously-built
+   once afterwards, or SQSeries will keep using stale, previously-built
    curves that don't match your new thick value.*)
    
 finalizeThinOptics[] := (
@@ -571,7 +571,7 @@ If[autoOptimizeParameters,
   (* thick optimization (Series/2T only)*)
 
   (* Rebuilds the thick-dependent optics for ONE candidate value, using
-     the exact same formulas as Section 1's TransmittedtoSithin/
+     the same formulas as Section 1's TransmittedtoSithin/
      EQESibackthin/EQEPerovskitethin -- parameterized so a candidate can
      be tested without touching the real global functions until the
      optimum is found and finalized below. *)
@@ -628,7 +628,7 @@ If[autoOptimizeParameters,
   {optimalThick, optimalThickPCE} = First[MaximalBy[thickFineResults, Last]];
   Print["OPTIMAL thick = ", optimalThick, "  (weighted Series PCE = ", optimalThickPCE, " % on the sample)"];
 
-  (* --- finalize: update the REAL global thick and rebuild the REAL
+  (* finalize: update the REAL global thick and rebuild the REAL
      permanent thin-cell optics to match it *)
   thick = optimalThick;
   finalizeThinOptics[];
@@ -689,7 +689,7 @@ If[autoOptimizeParameters,
   Print["============================================================"];
   ],
   (
-  finalizeThinOptics[]; (* cheap -- no sweep, just rebuilds the optics to match your manually-set thick *)
+  finalizeThinOptics[]; (* cheap -- no sweep, just rebuilds the optics to match your manually set thick *)
   Print["autoOptimizeParameters = False -- using thick = ", thick, ", moduleRatio = ", moduleRatio,
     " as set manually (thin-cell optics rebuilt to match this thick)."]
   )
@@ -878,12 +878,12 @@ movingAverageTable = SortBy[KeyValueMap[Prepend[#2, #1] &, grouped], First];
 (* Second smoothing pass: even after binning, individual bins with few
    data points can leave the line visibly jagged (e.g. a bin that only
    happened to catch a handful of unusually high/low-PCE timesteps).
-   Average each bin's PCE together with its neighbors. This only smooths the PCE (y) values; the
-   Irradiance (x) values stay the true bin centers, just trimmed at
-   each end to keep the window centered -- no x-value smearing. *)
+   Average each bin's PCE together with its neighbours. This only smooths the PCE (y) values; the
+   Irradiance (x) values stay the true bin centres, just trimmed at
+   each end to keep the window centred -- no x-value smearing. *)
 smoothWindow = 5; (* must be odd; number of ADJACENT BINS averaged into
                       the plotted/exported line. At binWidth=10, this
-                      smooths over roughly a +-25 W/m^2 neighborhood.
+                      smooths over roughly a +-25 W/m^2 neighbourhood.
                       Raise for a smoother line, lower to track the
                       binned data more closely. *)
 If[Length[movingAverageTable] > smoothWindow,
