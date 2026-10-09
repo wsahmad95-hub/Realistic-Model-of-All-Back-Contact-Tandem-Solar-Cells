@@ -16,16 +16,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
  
    HOW TO USE
    1. The spectral data should be transferred to a single folder 
-      (Let's say "Input" folder) that should contain the annual spectral data 
-      file (For example: Singapore.xlsx) and the JV and EQE of both the subcells
-   2. The current code file should just be outside the"Input folder 
+      (Let's say "Input" folder) that should contain the annual spectral data.
+      file and/or other related files (For example: Singapore.xlsx) and the JV and EQE of both the subcells
+   2. This written code file (in ".nb" or ".wl" format) should be created and placed just outside the"Input folder.
+   3. Evaluate the program code.
    3. The small test in SECTION 5.2 will tell you how long
       the full year evaluation will take before you commit to it. *)
 
 
-(*Input parameters*)
+(* Input parameters *)
 
-(*Physical constants*)
+(* Physical constants *)
 
 c = 299792458.; (* units: m / s *)
 h = 6.6260695729*10^-34; (* units: J s - Planck's Constant *)
@@ -43,31 +44,31 @@ k2 = 1.3807 10^-23; (* J/K *)
 dv = 0.02;
 
 
-(*Section 1 : Flux calculation for annual - realistic spectral input data*)
+(* Section 1: Flux calculation for annual - realistic spectral input data *)
 
 makeFlux[data_] := {fac/#[[1]], h c/(fac/#[[1]])^2 #[[1]]/(h c) #[[2]]} & /@ data;
 \[CapitalGamma][En_] := Interpolation[makeFlux[AM1p5global]][En];
 
-(*Intrinsic carrier concentration of silicon as a function of temperature, calculated using the empirical relation reported by Misiakos et al.[J.Appl.Phys.1993,74,3293\[Dash]3297;
-DOI:10.1063/1.354551].Units:m^-3*)
+(* Intrinsic carrier concentration of silicon as a function of temperature, calculated using the empirical relation reported by Misiakos et al.[J.Appl.Phys.1993,74,3293\[Dash]3297;
+DOI:10.1063/1.354551].Units:m^-3 *)
 Sini[T_] := 5.29 10^19 (T/300.)^2.54 Exp[-6726./T]*10^6
 
-(*Section 2: IBC silicon solar cell model*) 
+(* Section 2: IBC silicon solar cell model*) 
 
-(*Silicon bandgap as a function of temperature, evaluated using Varshni's empirical relation and parameters reported in Sze, Physics of Semiconductor Devices,Wiley-Interscience (1995). Units:eV*)
+(*Silicon bandgap as a function of temperature, evaluated using Varshni's empirical relation and parameters reported in Sze, Physics of Semiconductor Devices,Wiley-Interscience (1995). Units:eV *)
 SiBandgap[T_] := 1.17 - 4.73 10^-4 T^2./(T + 636.)
 
-(*Temperature-dependent Auger recombination coefficient for silicon, based on the measurements reported by Dziewior et al.[Appl.Phys.Lett.1977,30,346\[Dash]349;
-DOI:10.1063/1.89694].Coefficient scale:10^-43 m^6 s^-1*)
+(* Temperature-dependent Auger recombination coefficient for silicon, based on the measurements reported by Dziewior et al.[Appl.Phys.Lett.1977,30,346\[Dash]349;
+DOI:10.1063/1.89694].Coefficient scale:10^-43 m^6 s^-1 *)
 SiC[T_] := 6.89*10^-43*(T/300.)^(1./2.)
 
-(*Import IBC silicon solar cell J - V & EQE*)
+(* Import IBC silicon solar cell J - V & EQE *)
 
 RecordSi = Import[NotebookDirectory[] <> "Input/JV-HTIBC-Si.csv"];
 RecordSiEQE = Import[NotebookDirectory[] <> "Input/EQE-HTIBC-Si.csv"];
 EQESi = Interpolation[SortBy[RecordSiEQE, First], InterpolationOrder -> 1];
 
-(*Recombination current terms and parasitic resistances*)
+(* Recombination current terms and parasitic resistances *)
 
 JRad0Si = q 2 Pi/(c^2 h2^3) NIntegrate[En^2/(Exp[En/(k T)] - 1), {En, SiBandgap[T], 4.4}];
 JRAuger[V_, Il_, Rs_] := q L SiC[T] Sini[T]^3 (Exp[(3 (V + Il*Rs*0.0001))/(2 k T)] - 1);
@@ -76,7 +77,7 @@ Resistance[V_, Il_, Rs_, Rsh_] := (V + Il*Rs*0.0001)/(Rsh*0.0001);
 L = 1.75*10^-4; (* Si thickness, units: m *)
 RsSi = 0.01; RshSi = 27000.; (* units: Ohm cm^2 *)
 
-(*Coupled terms*)
+(* Coupled terms *)
 
 JRSi[V_, Il_, Rs_] := JRad0Si (Exp[(V + Il*Rs*0.0001)/(k T)] - 1);
 SQSi[Eg1_] := Quiet[{
@@ -88,27 +89,27 @@ SQSi[Eg1_] := Quiet[{
    NMaximize[{100 ivSi[V] V/PowerofSun, 0 < V < Eg1}, V]
    }][[1, 1]];
 
-(*Section 3: QIBC PSC model*)
+(* Section 3: QIBC PSC model *)
 
-(*Temperature-dependent bandgap model for the CsFAMA perovskite absorber, based on the temperature-dependent energy levels reported by W.A.Saidi,S.Ponc\[EAcute], and B.Monserrat.J.Phys.Chem.Lett.2016,7,5247\[Dash]5252. DOI:10.1021/acs.jpclett.6b02560.A lower temperature coefficient than that reported for MAPbI3 was adopted in accordance with the improved lattice stability of Cs-containing triple-cation perovskites reported by Saliba et al.Energy Environ.Sci.2016,9,1989\[Dash]1997. DOI:10.1039/C5EE03874J.*)(*Units:eV*)
+(* Temperature-dependent bandgap model for the CsFAMA perovskite absorber, based on the temperature-dependent energy levels reported by W.A.Saidi,S.Ponc\[EAcute], and B.Monserrat.J.Phys.Chem.Lett.2016,7,5247\[Dash]5252. DOI:10.1021/acs.jpclett.6b02560.A lower temperature coefficient than that reported for MAPbI3 was adopted in accordance with the improved lattice stability of Cs-containing triple-cation perovskites reported by Saliba et al.Energy Environ.Sci.2016,9,1989\[Dash]1997. DOI:10.1039/C5EE03874J.*)(* Units:eV *)
 PerovskiteBandgap[T_] := 1.530555 + 0.0003*T
 
-(*Temperature-dependent intrinsic carrier concentration calculated using equal effective densities of states in the conduction and valence bands, with NC = NV = 3.97*10^18 cm^-3 at 25 \[Degree]C.*)(*Units:m^-3*)
+(* Temperature-dependent intrinsic carrier concentration calculated using equal effective densities of states in the conduction and valence bands, with NC = NV = 3.97*10^18 cm^-3 at 25 \[Degree]C. *)(* Units:m^-3 *)
 Perovskiteni[T_] := 6.02`*^20*T^(3/2)*Exp[-PerovskiteBandgap[T]/(2 k T)]
 
-(*Temperature-dependent built-in potential of the perovskite absorber.*)(*Units:V*)
+(* Temperature-dependent built-in potential of the perovskite absorber. *)(* Units:V *)
 PerovskiteVbi[T_] := (k2 T)/q*Log[E, 3.74629`*^45/Perovskiteni[T]^2]
 
 (*Illumination-intensity-dependent charge-carrier lifetime obtained by fitting the experimental data reported by D.W.DeQuilettes et al.Science 2015,348,683\[Dash]686. DOI:10.1126/science.aaa5333.*)(*Units:\[Mu]s*)
 PerovskiteT[Irradiation_] := 2.63041*Irradiation^(-0.14)
 
-(*Import QIBC PSC J-V & EQE*)
+(* Import QIBC PSC J-V & EQE *)
 
 RecordPerovskiteForward = Import[NotebookDirectory[] <> "Input/JV-QIBC-PSC.csv"];
 RecordPerovskiteEQE = Import[NotebookDirectory[] <> "Input/EQE-QIBC-PSC.csv"];
 EQEPerovskite = Interpolation[SortBy[RecordPerovskiteEQE, First], InterpolationOrder -> 1];
 
-(*Recombination current terms and parasitic resistances*)
+(* Recombination current terms and parasitic resistances *)
 
 (* Radiative recombination current density *)
 JRad0Perovskite = q 2 Pi/(c^2 h2^3) NIntegrate[En^2/(Exp[En/(k T)] - 1), {En, PerovskiteBandgap[T], 4.4}];
@@ -120,7 +121,7 @@ JRnonPerovskite[V_, Il_, Rs_] := 4.18*10^-18 Perovskiteni[T] Re[Sqrt[(Perovskite
  (* Resistance *)
 RsPerovskite = 5.; RshPerovskite = 1200.; (* units: Ohm cm^2 *)
 
-(*Coupled terms*)
+(* Coupled terms *)
 
 JRPerovskite[V_, Il_, Rs_] := JRad0Perovskite (Exp[(V + Il*Rs*0.0001)/(k T)] - 1);
 SQPerovskite[Eg1_] := Quiet[{
@@ -154,7 +155,7 @@ EQESiback = Interpolation[
    InterpolationOrder -> 1];
 
 (* "thick" controls the thickness of the top perovskite absorber layer.
-   In 2T tandem, it assists in current-matching. *)
+   In a 2T tandem, it helps with current matching. *)
 thick = 1.; (* optimized optical thickness of the perovskite top cell --
                  this is the ONE place to change it; everything else in
                  the file (TransmittedtoSithin, EQESibackthin,
@@ -174,7 +175,7 @@ EQEPerovskitethin = Interpolation[Table[{x, EQEPerovskite[x]*thick}, {x, 0.8, 4,
 JRPerovskite[V_, Il_, fg_, Rs_] := fg JRad0Perovskite (Exp[(V + Il*Rs*0.0001)/(k T)] - 1);
 JRSi[V_, Il_, fg_, Rs_] := fg JRad0Si (Exp[(V + Il*Rs*0.0001)/(k T)] - 1);
 
-(*Series-connected (2T) tandem*)
+(* Series-connected (2T) tandem *)
 
 SQSeries[Eg1_, Eg2_] := Module[
    {dSi, ivSi, vocSi, jscSi, dPerovskite, ivPerovskite, vocPerovskite,
@@ -227,7 +228,7 @@ SQSeries[Eg1_, Eg2_] := Module[
    result
    ];
    
-(* Voltage-matched module (VMM) tandem*)
+(* Voltage-matched module (VMM) tandem *)
 
 SQModule[Eg1_, Eg2_, n_, dPerovskiteShared_] := Quiet[{
    dSi = Table[{v1, FindRoot[Il1 == (jgSitandem - JRSi[v1/n, Il1, 1, RsSi] - JRAuger[v1/n, Il1, RsSi] -
@@ -245,7 +246,7 @@ SQModule[Eg1_, Eg2_, n_, dPerovskiteShared_] := Quiet[{
    If[voc <= 0, 0, NMaximize[{100 ivMod[V] V/PowerofSun, 0 < V < voc}, V][[1]]]
    }][[1]];
    
-(*Independent (4T) tandem*)
+(* Independent (4T) tandem *)
 
 SQFour[Eg1_, Eg2_, dPerovskiteShared_] := Quiet[{
    dSi = Table[{v1, FindRoot[Il1 == jgSitandem - JRSi[v1, Il1, 1, RsSi] - JRAuger[v1, Il1, RsSi] -
@@ -262,9 +263,9 @@ SQFour[Eg1_, Eg2_, dPerovskiteShared_] := Quiet[{
    }][[1]];
 
 
-(*Section 4: Realistic location-based temperature data*)
+(* Section 4: Realistic location-based temperature data *)
 
-(*Make radiative recombination respond to T*)
+(* Make radiative recombination respond to T *)
 (* JRad0Si and JRad0Perovskite were computed ONCE in Section 2 and Section 3 via "="
    (immediate assignment), using whatever T happened to be at that
    moment (298.15 K). Every OTHER T-dependent piece in this model
@@ -350,7 +351,7 @@ Print["Loaded ", Length[allSpectra], " spectra spanning ",
 (* ***** END OF RESTORED BLOCK ***** *)
 
 
-(*Section 4.2: verify temperature data lines up with spectral data*)
+(* Section 4.2: verify temperature data lines up with spectral data *)
 
 (* Everything below pairs allSpectra[[i]] with temperatures[[i]] purely
    by matching INDEX -- it never re-checks the actual dates. If the two
@@ -384,7 +385,7 @@ If[Length[timestampMismatches] > 0,
   ];
 
 
-(*Section 5: Cutomized evaluation*)
+(* Section 5: Cutomized evaluation *)
 
 (* Toggle off whichever architectures you don't need -- each one costs
    roughly a third of the per-timestep time, so turning two off is the
@@ -488,7 +489,7 @@ runTandemForSpectrum[{spectrumPairs_, temperature_}] := Block[
    ];
 
 
-(*Section 5.1: Auto-optomize thick & module ratio*)
+(* Section 5.1: Auto-optomize thick & module ratio *)
 
 (* Whenever you switch to a new location's spectral file, or change a
    bandgap/EQE/device parameter in Section 2 and Section 3, the values of thick
@@ -513,16 +514,16 @@ runTandemForSpectrum[{spectrumPairs_, temperature_}] := Block[
    RECOMMENDED WORKFLOW: leave autoOptimizeParameters = True, run this
    section once per new dataset/device-parameter change, then run
    Section 5.2 (quick test) and Section 6 (full year) as normal -- they'll
-   automatically use whatever thick/moduleRatio this section found.*)
+   automatically use whatever thick/moduleRatio this section found. *)
 
-(*Rebuilds TransmittedtoSithin/EQESibackthin/EQEPerovskitethin from
+(* Rebuilds TransmittedtoSithin/EQESibackthin/EQEPerovskitethin from
    whatever the CURRENT global thick is -- the single place this
    formula lives, so the auto-optimize path and the "set thick manually"
    path can never drift out of sync with each other. SQSeries only ever
    sees these three functions, never thick directly, so if you ever set
    thick by hand (autoOptimizeParameters = False), you MUST call this
    once afterwards, or SQSeries will keep using stale, previously-built
-   curves that don't match your new thick value.*)
+   curves that don't match your new thick value. *)
    
 finalizeThinOptics[] := (
    TransmittedtoSithin = Interpolation[
