@@ -1,4 +1,4 @@
-# Realistic Model of All-back-contact tandem Solar Cells
+# Realistic Model of All-Back-Contact Tandem Solar Cells
 
 Wolfram Language code for modeling quasi-interdigitated back-contact perovskite solar cell (QIBC PSC) / interdigitated back-contact (IBC) silicon tandems under location-dependent solar spectra and temperature conditions.
 
